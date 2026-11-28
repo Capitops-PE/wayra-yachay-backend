@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+.git/
+.idea/
+.vscode/
+data/entradas/*
+data/audios/*
+data/cuadernillos/*
+!data/entradas/.gitkeep
+!data/audios/.gitkeep
+!data/cuadernillos/.gitkeep
