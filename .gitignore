@@ -9,6 +9,10 @@ data/cuadernillos/*
 !data/entradas/.gitkeep
 !data/audios/.gitkeep
 !data/cuadernillos/.gitkeep
+
+# data/curriculo_minedu/ es base de conocimiento estatica (DCN Minedu), SI se versiona
+!data/curriculo_minedu/**/*.txt
+!data/curriculo_minedu/**/*.pdf
 .DS_Store
 .idea/
 .vscode/
