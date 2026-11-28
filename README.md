@@ -57,6 +57,23 @@ uvicorn app.main:app --reload --port 8000
 
 El servidor queda en `http://localhost:8000` con docs auto-generadas en `/docs`.
 
+Para el paso 5: descarga el [Programa Curricular de Educación Primaria](http://www.minedu.gob.pe/curriculo/pdf/programa-curricular-educacion-primaria.pdf)
+del Minedu y pega el texto de las secciones de matemática y comunicación de cada
+grado en `data/curriculo_minedu/grado_X/matematica.txt` y `comunicacion.txt`
+(también puedes pegar el PDF directamente en esa carpeta como `matematica.pdf` /
+`comunicacion.pdf` y dejar que el script extraiga el texto). Sin esta indexación
+el pipeline igual corre, pero con el RAG vacío Gemini improvisa el plan en vez de
+basarse en el currículo oficial.
+
+## Estructura de `data/`
+
+| Carpeta | Contenido | Se versiona |
+|---|---|---|
+| `data/entradas/` | Audio crudo + foto de la pizarra que sube el docente | No (archivos de operación) |
+| `data/audios/` | MP3 generados por el pipeline, uno por grado | No (archivos de operación) |
+| `data/cuadernillos/` | PDFs generados por el pipeline, uno por grado | No (archivos de operación) |
+| `data/curriculo_minedu/` | Base de conocimiento estática del DCN Minedu, se carga una sola vez y se indexa con `scripts/index_curriculo.py` | Sí (contenido oficial público) |
+
 ## Endpoints
 
 Ver `wayra-yachay-api-contract.md` del proyecto. Resumen:
