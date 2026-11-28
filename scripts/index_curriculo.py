@@ -12,7 +12,7 @@ Espera una estructura de carpetas tipo:
             ...
 
 Cada archivo .txt (o .pdf, si no hay .txt para esa area) se parte en chunks
-de ~500 caracteres y se embebe con text-embedding-004 de Google.
+de ~500 caracteres y se embebe con gemini-embedding-001 de Google (768 dims).
 """
 from __future__ import annotations
 
@@ -47,7 +47,11 @@ def chunkify(texto: str, size: int = CHUNK_SIZE) -> list[str]:
 
 
 def embed(texto: str) -> list[float]:
-    resp = genai.embed_content(model="models/text-embedding-004", content=texto)
+    resp = genai.embed_content(
+        model="models/gemini-embedding-001",
+        content=texto,
+        output_dimensionality=768,
+    )
     return resp["embedding"]
 
 

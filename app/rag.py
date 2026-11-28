@@ -10,11 +10,16 @@ from app.models import CurriculoChunk
 
 
 def _embed(texto: str) -> list[float]:
-    """Embedding con text-embedding-004 de Google (768 dims)."""
+    """Embedding con gemini-embedding-001 de Google, truncado a 768 dims
+    (coincide con la columna vector(768) de curriculo_chunks)."""
     if not settings.gemini_api_key:
         # Fallback para desarrollo sin API key: embedding dummy.
         return [0.0] * 768
-    resp = genai.embed_content(model="models/text-embedding-004", content=texto)
+    resp = genai.embed_content(
+        model="models/gemini-embedding-001",
+        content=texto,
+        output_dimensionality=768,
+    )
     return resp["embedding"]
 
 
