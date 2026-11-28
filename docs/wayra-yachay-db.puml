@@ -1,0 +1,104 @@
+@startuml wayra_yachay_db
+
+!define pk(x) <b><color:#b8861b><&key></color> x</b>
+!define fk(x) <color:#4a86e8><&key></color> x
+
+skinparam linetype ortho
+skinparam roundcorner 8
+skinparam shadowing false
+skinparam defaultFontName Inter
+skinparam class {
+    BackgroundColor #f7f8fa
+    BorderColor #2b6cb0
+    ArrowColor #2b6cb0
+    FontColor #1a1a1a
+}
+
+entity "docentes" as docentes {
+  pk(id) : UUID
+  --
+  nombre : TEXT
+  dni : TEXT <<unique>>
+  ugel : TEXT
+  escuela : TEXT
+  activo : BOOLEAN
+}
+
+entity "aulas" as aulas {
+  pk(id) : UUID
+  --
+  fk(docente_id) : UUID
+  grados : INT[]
+}
+
+entity "packs" as packs {
+  pk(id) : UUID
+  --
+  fk(aula_id) : UUID
+  tema : TEXT
+  indicacion_extra : TEXT
+  estado : TEXT <<generando|listo|error>>
+  audio_entrada_url : TEXT
+  foto_pizarra_url : TEXT
+  plan : JSONB
+  guion_completo : TEXT
+  creado_en : TIMESTAMP
+  generado_en : TIMESTAMP
+}
+
+entity "audios_grado" as audios_grado {
+  pk(id) : UUID
+  --
+  fk(pack_id) : UUID
+  grado : INT
+  guion_texto : TEXT
+  audio_url : TEXT
+  generado_con : TEXT <<gemini_nativo|cloud_tts>>
+  duracion_segundos : INT
+  cuadernillo_url : TEXT
+}
+
+entity "emisiones_radio <<fuera del MVP>>" as emisiones_radio {
+  pk(id) : UUID
+  --
+  fk(pack_id) : UUID
+  emisora : TEXT
+  fecha_emision : DATE
+  confirmado : BOOLEAN
+}
+
+entity "curriculo_chunks" as curriculo_chunks {
+  pk(id) : UUID
+  --
+  source : TEXT <<dcn|rutas_aprendizaje|cuadernos>>
+  grado : INT
+  area : TEXT
+  chunk_text : TEXT
+  embedding : VECTOR(768)
+}
+
+docentes ||--o{ aulas : "dicta en"
+aulas ||--o{ packs : "genera"
+packs ||--o{ audios_grado : "tiene un audio y un cuadernillo por grado"
+packs ||--o{ emisiones_radio : "se emite por"
+
+note left of emisiones_radio
+  Reservada a futuro: la radio comunitaria
+  quedó fuera del MVP del hackathon (solo se
+  menciona en el pitch como roadmap)
+end note
+
+note right of curriculo_chunks
+  Tabla independiente: no tiene FK directa,
+  se consulta por similitud (pgvector) desde
+  el backend al armar el plan de clase (RAG)
+end note
+
+note bottom of packs
+  audio_entrada_url y foto_pizarra_url guardan
+  la entrada cruda del docente (para auditoría
+  y reprocesamiento); el resto son resultados
+  generados por el pipeline de Gemini
+end note
+
+@enduml
