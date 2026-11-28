@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
+import mimetypes
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,17 @@ logger = logging.getLogger(__name__)
 
 if settings.gemini_api_key:
     genai.configure(api_key=settings.gemini_api_key)
+
+
+def _como_blob(path: str) -> dict[str, Any]:
+    """Lee un archivo local y lo arma como blob inline para Gemini.
+
+    Evita genai.upload_file() (API de Files vía discovery service, que no
+    todas las API keys tienen habilitada) — para audio/foto de entrada, que
+    son chicos, el blob inline en la misma llamada alcanza.
+    """
+    mime_type, _ = mimetypes.guess_type(path)
+    return {"mime_type": mime_type or "application/octet-stream", "data": Path(path).read_bytes()}
 
 
 # ── Llamada 1: plan de clase (multimodal + RAG) ─────────────────────
@@ -42,13 +54,13 @@ def entender_audio_y_foto(
     """
     modelo = genai.GenerativeModel(settings.gemini_model)
 
-    audio_file = genai.upload_file(audio_path)
-    foto_file = genai.upload_file(foto_path)
+    audio_blob = _como_blob(audio_path)
+    foto_blob = _como_blob(foto_path)
 
     prompt = prompts.prompt_plan_de_clase(tema, grados, indicacion_extra, fragmentos_dcn)
 
     response = modelo.generate_content(
-        [audio_file, foto_file, prompt],
+        [audio_blob, foto_blob, prompt],
         generation_config={"response_mime_type": "application/json"},
     )
     return json.loads(response.text)
