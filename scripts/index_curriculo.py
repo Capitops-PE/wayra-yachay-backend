@@ -11,8 +11,8 @@ Espera una estructura de carpetas tipo:
         grado_2/
             ...
 
-Cada archivo .txt se parte en chunks de ~500 caracteres y se embebe con
-text-embedding-004 de Google.
+Cada archivo .txt (o .pdf, si no hay .txt para esa area) se parte en chunks
+de ~500 caracteres y se embebe con text-embedding-004 de Google.
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import google.generativeai as genai
+from pypdf import PdfReader
 from sqlalchemy import delete
 
 from app.config import settings
@@ -50,6 +51,21 @@ def embed(texto: str) -> list[float]:
     return resp["embedding"]
 
 
+def leer_pdf(path: Path) -> str:
+    reader = PdfReader(str(path))
+    return "\n".join(pagina.extract_text() or "" for pagina in reader.pages)
+
+
+def archivos_por_area(grado_dir: Path) -> list[Path]:
+    """Un archivo por area dentro de grado_dir: prioriza .txt sobre .pdf."""
+    vistos: dict[str, Path] = {}
+    for area_file in sorted(grado_dir.glob("*.pdf")):
+        vistos[area_file.stem] = area_file
+    for area_file in sorted(grado_dir.glob("*.txt")):
+        vistos[area_file.stem] = area_file
+    return [vistos[area] for area in sorted(vistos)]
+
+
 def main(root: Path) -> None:
     if not settings.gemini_api_key:
         print("Falta GEMINI_API_KEY en .env")
@@ -64,9 +80,12 @@ def main(root: Path) -> None:
     total = 0
     for grado_dir in sorted(root.glob("grado_*")):
         grado = int(grado_dir.name.split("_")[1])
-        for area_file in sorted(grado_dir.glob("*.txt")):
+        for area_file in archivos_por_area(grado_dir):
             area = area_file.stem
-            texto = area_file.read_text(encoding="utf-8")
+            if area_file.suffix == ".pdf":
+                texto = leer_pdf(area_file)
+            else:
+                texto = area_file.read_text(encoding="utf-8")
             chunks = chunkify(texto)
             for ch in chunks:
                 vec = embed(ch)
