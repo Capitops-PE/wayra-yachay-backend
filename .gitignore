@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+data/entradas/*
+data/audios/*
+data/cuadernillos/*
+!data/entradas/.gitkeep
+!data/audios/.gitkeep
+!data/cuadernillos/.gitkeep
+.DS_Store
+.idea/
+.vscode/
+.claude/
